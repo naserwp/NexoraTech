@@ -1,41 +1,9 @@
 import Image from "next/image";
-import { articleIdeas, explorationAreas, navigation, talentSkills } from "@/data/content";
-import { Brand } from "./brand";
-import { MobileMenu, ProjectGrid } from "./interactive";
-import "./home.css";
-
-export function AnnouncementBar() {
-  return (
-    <div className="announcement">
-      <span>Exploring practical ideas in AI, automation, business and digital products.</span>
-      <a href="#ideas">View Latest Ideas →</a>
-    </div>
-  );
-}
-
-export function Header() {
-  return (
-    <>
-      <a className="skip-link" href="#main-content">Skip to content</a>
-      <header className="site-header">
-        <div className="container-shell header-inner">
-          <a href="#home" className="brand-link" aria-label="NexoraTech home">
-            <Brand />
-          </a>
-          <nav className="desktop-nav" aria-label="Primary navigation">
-            {navigation.map((item) => (
-              <a key={item.href} href={item.href}>{item.label}</a>
-            ))}
-          </nav>
-          <a className="button button-orange header-cta" href="#collaborate">
-            Work With NexoraTech
-          </a>
-          <MobileMenu />
-        </div>
-      </header>
-    </>
-  );
-}
+import Link from "next/link";
+import { capabilities, explorationAreas } from "@/data/content";
+import { experiences } from "@/data/experience";
+import { projects } from "@/data/projects";
+import { ExperienceCard, ProjectCard } from "./content-cards";
 
 export function Hero() {
   return (
@@ -48,22 +16,23 @@ export function Hero() {
             Building <span>Practical Technology</span> for Real Businesses.
           </h1>
           <p>
-            NexoraTech brings together the technology platforms, AI automations,
-            business systems and experimental ideas built and managed by Naser Hossain.
+            NexoraTech brings together Naser&apos;s own product ideas, AI automation
+            research and practical technology planning—alongside anonymized insight
+            from professional industry experience.
           </p>
           <div className="hero-actions">
-            <a className="button button-primary" href="#projects">Explore My Projects <b>→</b></a>
-            <a className="button button-secondary" href="#ideas">View Ideas &amp; Articles</a>
+            <Link className="button button-primary" href="/projects">Explore NexoraTech Projects <b>→</b></Link>
+            <Link className="button button-secondary" href="/experience">View Industry Experience</Link>
           </div>
-          <a className="talent-link" href="#careers">
-            Developer? Join the NexoraTech Talent Network <span>→</span>
-          </a>
+          <Link className="talent-link" href="/briefing">
+            Read the Daily Business Briefing <span>→</span>
+          </Link>
         </div>
         <div className="hero-visual" aria-label="NexoraTech technology network">
           <div className="visual-glow" />
           <div className="monogram-card panel">
             <Image src="/nexora-mark.svg" alt="NexoraTech N monogram" width={260} height={260} priority />
-            {["AI", "SaaS", "Automation", "Business", "Mobile", "Web"].map((node, index) => (
+            {["AI", "Products", "Automation", "Operations", "Strategy", "Web"].map((node, index) => (
               <span className={`node node-${index + 1}`} key={node}>{node}</span>
             ))}
           </div>
@@ -73,18 +42,47 @@ export function Hero() {
   );
 }
 
-export function Projects() {
+export function OwnedProjects() {
   return (
     <section className="section projects-section" id="projects">
       <div className="container-shell">
-        <div className="section-heading">
-          <span className="eyebrow">Selected work</span>
-          <h2 className="section-title">Projects I&apos;m Building, Managing &amp; Exploring</h2>
-          <p className="section-copy">
-            Practical platforms, experiments and systems at different stages of development.
-          </p>
+        <div className="section-heading section-heading-row">
+          <div>
+            <span className="eyebrow">NexoraTech-owned concepts</span>
+            <h2 className="section-title">Projects &amp; Ideas</h2>
+            <p className="section-copy">
+              Personal product concepts and research, each with an honest status and a documented next step.
+            </p>
+          </div>
+          <Link className="button button-secondary" href="/projects">View all projects</Link>
         </div>
-        <ProjectGrid />
+        <div className="entry-grid">
+          {projects.slice(0, 3).map((project) => <ProjectCard project={project} key={project.slug} />)}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function ProfessionalExperience() {
+  return (
+    <section className="section experience-section" id="experience">
+      <div className="container-shell">
+        <div className="section-heading section-heading-row">
+          <div>
+            <span className="eyebrow">Confidentiality-first portfolio</span>
+            <h2 className="section-title">Professional Industry Experience</h2>
+            <p className="section-copy">
+              Anonymized responsibilities, capabilities and contributions without disclosing employer or client identities.
+            </p>
+          </div>
+          <Link className="button button-secondary" href="/experience">View all experience</Link>
+        </div>
+        <div className="entry-grid entry-grid-two">
+          {experiences.slice(0, 2).map((experience) => (
+            <ExperienceCard experience={experience} key={experience.slug} />
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -92,13 +90,13 @@ export function Projects() {
 
 export function Exploration() {
   return (
-    <section className="section exploration" id="exploration">
+    <section className="section exploration">
       <div className="container-shell">
         <div className="section-heading">
           <span className="eyebrow">What NexoraTech explores</span>
           <h2 className="section-title">Technology with a practical destination.</h2>
           <p className="section-copy">
-            Six connected areas where ideas can become useful products, services and systems.
+            Connected areas where research and ideas can become useful products, services and systems.
           </p>
         </div>
         <div className="exploration-grid">
@@ -115,154 +113,49 @@ export function Exploration() {
   );
 }
 
-export function Ideas() {
+export function BriefingPreview() {
   return (
-    <section className="section ideas-section" id="ideas">
-      <div className="container-shell">
-        <div className="section-heading">
-          <span className="eyebrow">Founder notebook</span>
-          <h2 className="section-title">Ideas, Lessons &amp; Experiments</h2>
+    <section className="section briefing-preview">
+      <div className="container-shell briefing-panel panel">
+        <div>
+          <span className="eyebrow">Source-first business context</span>
+          <h2 className="section-title">Daily Business Briefing</h2>
           <p className="section-copy">
-            Future writing about AI, systems, technology operations and moving from an idea to a working product.
+            A future daily view of verified business, finance, marketing and technology developments—with source and event dates kept visible.
           </p>
         </div>
-        <div className="articles-grid">
-          {articleIdeas.map((article, index) => (
-            <article className={`article-card panel article-${index + 1}`} key={article.title}>
-              <div>
-                <span className="article-category">{article.category}</span>
-                <span className="placeholder-badge">Coming soon</span>
-              </div>
-              <h3 className="card-title">{article.title}</h3>
-              <p>{article.excerpt}</p>
-              <span className="coming-link">Article in preparation</span>
-            </article>
-          ))}
+        <div className="briefing-principles">
+          <span>Sources required</span>
+          <span>Human verification before publication</span>
+          <span>No automated current-news publishing yet</span>
         </div>
+        <Link className="button button-primary" href="/briefing">Open briefing foundation →</Link>
       </div>
     </section>
   );
 }
 
-export function TalentNetwork() {
-  return (
-    <section className="section talent-section" id="careers">
-      <div className="container-shell talent-layout panel">
-        <div className="talent-copy">
-          <span className="eyebrow">Future collaboration network</span>
-          <h2 className="section-title">Build With NexoraTech</h2>
-          <p className="section-copy">
-            Join a future network of developers, designers and technology specialists who may collaborate on NexoraTech projects.
-          </p>
-          <p className="availability-note">
-            There may not always be an active vacancy. Profiles will be welcomed when the talent portal opens.
-          </p>
-          <div className="skills" aria-label="Skills of interest">
-            {talentSkills.map((skill) => <span key={skill}>{skill}</span>)}
-          </div>
-          <div className="talent-actions">
-            <span className="button button-orange button-disabled" aria-disabled="true">Join the Talent Network — Coming soon</span>
-            <span className="button button-secondary button-disabled" aria-disabled="true">View Opportunities</span>
-          </div>
-        </div>
-        <div className="profile-preview" aria-label="Talent profile form preview">
-          <div className="preview-head">
-            <span>Talent profile preview</span>
-            <b>Coming soon</b>
-          </div>
-          <div className="preview-row">
-            <span>Name</span><span>Email</span>
-          </div>
-          <div className="preview-field"><span>Primary skill</span></div>
-          <div className="preview-row">
-            <span>Experience</span><span>Availability</span>
-          </div>
-          <div className="preview-field preview-area"><span>Introduction</span></div>
-          <div className="preview-upload">Resume upload</div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function Reviews() {
-  return (
-    <section className="section reviews-section" id="reviews">
-      <div className="container-shell">
-        <div className="section-heading">
-          <span className="eyebrow">Independent notes</span>
-          <h2 className="section-title">Global Tools &amp; Website Reviews</h2>
-          <p className="section-copy">
-            Honest, practical reviews will appear here only after the tools have been evaluated.
-          </p>
-        </div>
-        <div className="placeholder-grid">
-          {["AI & Automation Tools", "Business Software", "Creator & Web Platforms"].map((name) => (
-            <article className="placeholder-card panel" key={name}>
-              <span className="placeholder-icon" aria-hidden="true">R</span>
-              <span className="placeholder-badge">Review coming soon</span>
-              <h3 className="card-title">{name}</h3>
-              <p>No rating or verdict is shown until a real review is published.</p>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function Coupons() {
-  return (
-    <section className="section coupons-section" id="coupons">
-      <div className="container-shell">
-        <div className="section-heading">
-          <span className="eyebrow">Verified recommendations only</span>
-          <h2 className="section-title">Coupons &amp; Recommended Offers</h2>
-          <p className="section-copy">
-            Useful offers will be listed here after codes, terms and availability have been verified.
-          </p>
-        </div>
-        <div className="coupon-placeholder panel">
-          <div className="coupon-copy">
-            <span className="placeholder-badge">Coming soon</span>
-            <h3 className="card-title">No active coupon codes yet</h3>
-            <p>Future offers will include a verified date, expiry information and a clear active or expired status.</p>
-          </div>
-          <div className="coupon-code" aria-label="Coupon code placeholder">
-            <span>CODE PENDING</span>
-            <span className="button button-orange button-disabled" aria-disabled="true">Copy Code</span>
-          </div>
-        </div>
-        <p className="disclosure">
-          Some links may be affiliate links. If you make a purchase through these links, I may earn a commission at no additional cost to you.
-        </p>
-      </div>
-    </section>
-  );
-}
-
-export function About() {
-  const expertise = [
-    "Product Development", "Technical Operations", "AI Automation",
-    "Project Management", "Business Systems", "Digital Strategy",
-  ];
+export function AboutPreview() {
   return (
     <section className="section about-section" id="about">
       <div className="container-shell about-layout">
-        <div className="portrait-placeholder panel" role="img" aria-label="Temporary portrait placeholder for Naser Hossain">
+        <div className="portrait-placeholder panel" role="img" aria-label="Naser Hossain profile monogram">
           <div className="portrait-monogram">NH</div>
-          <span>Portrait placeholder</span>
-          <small>Real photograph to be supplied</small>
+          <span>Naser Hossain</span>
+          <small>Technology and operations professional</small>
         </div>
         <div className="about-copy">
-          <span className="eyebrow">About the founder</span>
+          <span className="eyebrow">Professional profile</span>
           <h2 className="section-title">The Person Behind NexoraTech</h2>
           <p className="section-copy">
-            I&apos;m Naser Hossain, a technology and operations professional working across product development, AI automation, business systems and digital project management. NexoraTech brings together the products I build, the ideas I explore and the people I may collaborate with next.
+            Naser works across product planning, technical leadership, team coordination,
+            administrative operations, payment operations, AI automation and website development.
+            NexoraTech is his personal platform for ideas, research and practical product concepts.
           </p>
-          <div className="skills expertise" aria-label="Areas of expertise">
-            {expertise.map((item) => <span key={item}>{item}</span>)}
+          <div className="skills expertise" aria-label="Areas of capability">
+            {capabilities.map((item) => <span key={item}>{item}</span>)}
           </div>
+          <Link className="button button-secondary about-button" href="/about">Read Naser&apos;s profile</Link>
         </div>
       </div>
     </section>
@@ -271,7 +164,7 @@ export function About() {
 
 export function Collaboration() {
   return (
-    <section className="section collaboration" id="collaborate">
+    <section className="section collaboration">
       <div className="container-shell collaboration-inner">
         <span className="eyebrow">Start a conversation</span>
         <h2 className="section-title">Have an Idea Worth Building?</h2>
@@ -279,64 +172,10 @@ export function Collaboration() {
           Share the challenge, opportunity or product idea you are thinking about.
         </p>
         <div className="collaboration-actions">
-          <a className="button button-primary" href="mailto:hello@nexoratech.pro.bd?subject=I have an idea for NexoraTech">Share an Idea</a>
-          <a className="button button-secondary" href="mailto:hello@nexoratech.pro.bd?subject=Project discussion">Discuss a Project</a>
+          <Link className="button button-primary" href="/contact">Share an Idea</Link>
+          <Link className="button button-secondary" href="/projects">Explore Project Thinking</Link>
         </div>
       </div>
     </section>
-  );
-}
-
-export function Newsletter() {
-  return (
-    <section className="newsletter" aria-labelledby="newsletter-title">
-      <div className="container-shell newsletter-inner panel">
-        <div>
-          <span className="eyebrow">Updates, when ready</span>
-          <h2 id="newsletter-title" className="card-title">Follow the Next NexoraTech Idea</h2>
-          <p>Newsletter signup will be connected in a later phase. No email is collected yet.</p>
-        </div>
-        <div className="newsletter-preview" aria-label="Newsletter form preview">
-          <span>Email address</span>
-          <span className="button button-primary button-disabled" aria-disabled="true">Notify Me — Coming soon</span>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function Footer() {
-  return (
-    <footer className="footer">
-      <div className="container-shell">
-        <div className="footer-grid">
-          <div className="footer-brand">
-            <Brand />
-            <p>A personal technology and innovation platform by Naser Hossain.</p>
-            <span>Based in Bangladesh. Building for a global audience.</span>
-          </div>
-          <div>
-            <h2>Explore</h2>
-            {navigation.slice(1, 5).map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}
-          </div>
-          <div>
-            <h2>Connect</h2>
-            <a href="#careers">Careers</a>
-            <a href="#about">About</a>
-            <a href="mailto:hello@nexoratech.pro.bd">Contact</a>
-          </div>
-          <div>
-            <h2>Legal</h2>
-            <span>Privacy — Coming soon</span>
-            <span>Terms — Coming soon</span>
-            <a href="#coupons">Affiliate Disclosure</a>
-          </div>
-        </div>
-        <div className="footer-bottom">
-          <span>© 2026 NexoraTech. All rights reserved.</span>
-          <a href="#home">Back to top ↑</a>
-        </div>
-      </div>
-    </footer>
   );
 }

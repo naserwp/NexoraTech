@@ -1,0 +1,65 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { StatusBadge } from "@/components/content-cards";
+import { BulletList, ContentSection, PageHero } from "@/components/page-layout";
+import { SitePage } from "@/components/site-chrome";
+import { getProject, projects } from "@/data/projects";
+
+type ProjectPageProps = { params: Promise<{ slug: string }> };
+
+export function generateStaticParams() {
+  return projects.map((project) => ({ slug: project.slug }));
+}
+
+export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {
+  const project = getProject((await params).slug);
+  return project
+    ? { title: project.title, description: project.summary }
+    : { title: "Project not found" };
+}
+
+export default async function ProjectDetailPage({ params }: ProjectPageProps) {
+  const project = getProject((await params).slug);
+  if (!project) notFound();
+
+  return (
+    <SitePage>
+      <PageHero
+        eyebrow={project.category}
+        title={project.title}
+        description={project.summary}
+        badge={<StatusBadge status={project.status} />}
+      />
+      <div className="container-shell detail-layout">
+        <div className="detail-main">
+          <ContentSection title="Overview"><p>{project.overview}</p></ContentSection>
+          <ContentSection title="Problem or opportunity"><p>{project.opportunity}</p></ContentSection>
+          <ContentSection title="Proposed solution"><p>{project.proposedSolution}</p></ContentSection>
+          <ContentSection title="Planned features"><BulletList items={project.plannedFeatures} /></ContentSection>
+          <ContentSection title="Technology plan"><BulletList items={project.technologyPlan} /></ContentSection>
+          <ContentSection title="Current progress"><BulletList items={project.currentProgress} /></ContentSection>
+          <ContentSection title="Roadmap">
+            <div className="roadmap">
+              {project.roadmap.map((item) => (
+                <article className="roadmap-item" key={item.phase}>
+                  <div><strong>{item.phase}</strong><span>{item.state}</span></div>
+                  <p>{item.description}</p>
+                </article>
+              ))}
+            </div>
+          </ContentSection>
+          <ContentSection title="Naser's role"><p>{project.role}</p></ContentSection>
+        </div>
+        <aside className="detail-aside panel">
+          <h2>Project record</h2>
+          <dl className="meta-list">
+            <div><dt>Status</dt><dd><StatusBadge status={project.status} /></dd></div>
+            <div><dt>Category</dt><dd>{project.category}</dd></div>
+            <div><dt>Ownership</dt><dd>NexoraTech-owned concept</dd></div>
+            <div><dt>Last updated</dt><dd><time dateTime={project.lastUpdated}>{project.lastUpdated}</time></dd></div>
+          </dl>
+        </aside>
+      </div>
+    </SitePage>
+  );
+}

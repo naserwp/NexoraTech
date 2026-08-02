@@ -1,37 +1,29 @@
 import {
-  About,
-  AnnouncementBar,
+  AboutPreview,
+  BriefingPreview,
   Collaboration,
-  Coupons,
   Exploration,
-  Footer,
-  Header,
   Hero,
-  Ideas,
-  Newsletter,
-  Projects,
-  Reviews,
-  TalentNetwork,
+  OwnedProjects,
+  ProfessionalExperience,
 } from "@/components/home";
+import { AnnouncementBar, SiteFooter, SiteHeader } from "@/components/site-chrome";
 
 export default function Home() {
   return (
     <>
       <AnnouncementBar />
-      <Header />
+      <SiteHeader />
       <main id="main-content">
         <Hero />
-        <Projects />
+        <OwnedProjects />
+        <ProfessionalExperience />
         <Exploration />
-        <Ideas />
-        <TalentNetwork />
-        <Reviews />
-        <Coupons />
-        <About />
+        <BriefingPreview />
+        <AboutPreview />
         <Collaboration />
-        <Newsletter />
       </main>
-      <Footer />
+      <SiteFooter />
     </>
   );
 }
