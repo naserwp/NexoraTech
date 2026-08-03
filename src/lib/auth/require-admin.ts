@@ -12,7 +12,7 @@ export async function requireApprovedAdmin() {
 
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
-    .select("id, role, status")
+    .select("id, display_name, role, status")
     .eq("id", authData.user.id)
     .maybeSingle();
 
