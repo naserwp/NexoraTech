@@ -43,11 +43,15 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 credentials*.json
 secrets*.json
 
 # vercel
 .vercel
+
+# supabase local metadata
+/supabase/.temp/
 
 # typescript
 *.tsbuildinfo

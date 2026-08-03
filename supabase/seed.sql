@@ -1,0 +1,9 @@
+-- Repository-safe seed placeholder.
+--
+-- No seed is executed automatically in Phase 3A.
+-- Future seed data must:
+--   1. use only approved NexoraTech-owned projects and anonymized experience;
+--   2. mark the demonstration briefing with is_demo = true;
+--   3. remain in draft state until reviewed;
+--   4. contain no employer, client, customer or private operational identifiers;
+--   5. be reviewed before any local reset or production migration command.
