@@ -2,14 +2,16 @@ import type { Metadata } from "next";
 import { ProjectCard } from "@/components/content-cards";
 import { PageHero } from "@/components/page-layout";
 import { SitePage } from "@/components/site-chrome";
-import { projects } from "@/data/projects";
+import { getPublicProjects } from "@/lib/projects/public";
 
 export const metadata: Metadata = {
   title: "NexoraTech Projects & Ideas",
   description: "NexoraTech-owned product ideas, research and practical technology concepts with honest development statuses.",
 };
 
-export default function ProjectsPage() {
+export default async function ProjectsPage() {
+  const projects = await getPublicProjects();
+
   return (
     <SitePage>
       <PageHero

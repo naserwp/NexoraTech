@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { StatusBadge } from "@/components/content-cards";
 import { BulletList, ContentSection, PageHero } from "@/components/page-layout";
 import { SitePage } from "@/components/site-chrome";
-import { getProject, projects } from "@/data/projects";
+import { projects } from "@/data/projects";
+import { getPublicProject } from "@/lib/projects/public";
 
 type ProjectPageProps = { params: Promise<{ slug: string }> };
 
@@ -12,14 +13,14 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {
-  const project = getProject((await params).slug);
+  const project = await getPublicProject((await params).slug);
   return project
     ? { title: project.title, description: project.summary }
     : { title: "Project not found" };
 }
 
 export default async function ProjectDetailPage({ params }: ProjectPageProps) {
-  const project = getProject((await params).slug);
+  const project = await getPublicProject((await params).slug);
   if (!project) notFound();
 
   return (
