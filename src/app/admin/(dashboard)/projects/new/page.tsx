@@ -29,6 +29,18 @@ export default async function CreateProjectPage() {
         }}
         submitLabel="Create draft"
       />
+      <section className="admin-form-section admin-media-section" aria-labelledby="new-project-media">
+        <div className="admin-form-section-heading">
+          <span>05</span>
+          <div>
+            <h2 id="new-project-media">Project media</h2>
+            <p>
+              Save the private draft first. Secure image upload becomes
+              available on the project edit screen.
+            </p>
+          </div>
+        </div>
+      </section>
     </>
   );
 }

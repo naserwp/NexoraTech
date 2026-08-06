@@ -3,12 +3,14 @@ import "server-only";
 import { notFound } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
-export async function requireApprovedAdmin() {
+export async function getApprovedAdminAuthorization() {
   const supabase = await createServerSupabaseClient();
-  if (!supabase) notFound();
+  if (!supabase) return { status: "unavailable" as const };
 
   const { data: authData, error: authError } = await supabase.auth.getUser();
-  if (authError || !authData.user) notFound();
+  if (authError || !authData.user) {
+    return { status: "unauthenticated" as const };
+  }
 
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
@@ -22,8 +24,19 @@ export async function requireApprovedAdmin() {
     profile.role !== "admin" ||
     profile.status !== "approved"
   ) {
-    notFound();
+    return { status: "forbidden" as const };
   }
 
-  return { user: authData.user, profile };
+  return {
+    status: "approved" as const,
+    supabase,
+    user: authData.user,
+    profile,
+  };
+}
+
+export async function requireApprovedAdmin() {
+  const authorization = await getApprovedAdminAuthorization();
+  if (authorization.status !== "approved") notFound();
+  return authorization;
 }

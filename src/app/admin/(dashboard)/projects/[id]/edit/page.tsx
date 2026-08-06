@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProjectForm } from "@/components/admin/project-form";
+import { ProjectMediaUploader } from "@/components/admin/project-media-uploader";
 import { getAdminProject, projectRecordToFormValues } from "@/lib/admin/projects";
 import { requireApprovedAdmin } from "@/lib/auth/require-admin";
+import { getAdminProjectMedia } from "@/lib/project-media/server";
 import { updateProjectAction } from "../../actions";
 
 type EditProjectPageProps = {
@@ -16,10 +18,11 @@ export default async function EditProjectPage({
   params,
   searchParams,
 }: EditProjectPageProps) {
-  await requireApprovedAdmin();
+  const authorization = await requireApprovedAdmin();
   const { id } = await params;
   const project = await getAdminProject(id);
   if (!project) notFound();
+  const media = await getAdminProjectMedia(authorization.supabase, project.id);
 
   const feedback = await searchParams;
   const updateAction = updateProjectAction.bind(null, project.id);
@@ -48,6 +51,7 @@ export default async function EditProjectPage({
           <span>The content changed, but its audit entry could not be recorded.</span>
         </div>
       )}
+      <ProjectMediaUploader projectId={project.id} initialMedia={media} />
       <ProjectForm
         action={updateAction}
         initialValues={projectRecordToFormValues(project)}
