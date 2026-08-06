@@ -166,6 +166,9 @@ const migrations = (
 const projectMediaUploadMigration = await read(
   "supabase/migrations/202608040003_project_media_upload_sessions.sql",
 );
+const projectMediaUploadIdGrantMigration = await read(
+  "supabase/migrations/202608040004_project_media_upload_session_id_grant.sql",
+);
 const expectedProjectMediaUploadRawSha256 =
   "3bbe0fe4072b21abce25a8d902148a503b63294781bdb4f89bcd7f1199f7b39a";
 const expectedProjectMediaUploadStatementHashes = [
@@ -210,6 +213,85 @@ if (!hasExactTopLevelStatementScope(projectMediaUploadMigration)) {
   failures.push(
     "Project-media top-level statements differ from the approved ordered allowlist.",
   );
+}
+
+const expectedProjectMediaUploadIdGrantStatements = [
+  "begin",
+  `grant insert (id)
+    on public.project_media_uploads
+    to authenticated`,
+  "commit",
+];
+
+function hasExactUploadIdGrantScope(content) {
+  return exactListEquals(
+    extractStatements(content),
+    expectedProjectMediaUploadIdGrantStatements,
+  );
+}
+
+if (!hasExactUploadIdGrantScope(projectMediaUploadIdGrantMigration)) {
+  failures.push(
+    "Project-media upload ID grant migration must contain only the authenticated column-level INSERT grant.",
+  );
+}
+
+for (const [name, mutation] of [
+  [
+    "table-wide authenticated INSERT",
+    projectMediaUploadIdGrantMigration.replace(
+      "grant insert (id)",
+      "grant insert",
+    ),
+  ],
+  [
+    "authenticated ID UPDATE",
+    projectMediaUploadIdGrantMigration.replace(
+      "grant insert (id)",
+      "grant update (id)",
+    ),
+  ],
+  [
+    "anonymous ID INSERT",
+    projectMediaUploadIdGrantMigration.replace(
+      "to authenticated",
+      "to anon",
+    ),
+  ],
+  [
+    "service-role ID INSERT",
+    projectMediaUploadIdGrantMigration.replace(
+      "to authenticated",
+      "to service_role",
+    ),
+  ],
+  [
+    "PUBLIC ID INSERT",
+    projectMediaUploadIdGrantMigration.replace(
+      "to authenticated",
+      "to public",
+    ),
+  ],
+  [
+    "immutable path UPDATE",
+    projectMediaUploadIdGrantMigration.replace(
+      "grant insert (id)",
+      "grant update (private_source_path)",
+    ),
+  ],
+  [
+    "RLS policy change",
+    projectMediaUploadIdGrantMigration.replace(
+      "commit;",
+      'alter policy "project_media_uploads_admin_insert" on public.project_media_uploads with check (true);\n\ncommit;',
+    ),
+  ],
+]) {
+  if (mutation === projectMediaUploadIdGrantMigration) {
+    failures.push(`Upload ID grant regression fixture did not mutate: ${name}.`);
+  } else if (hasExactUploadIdGrantScope(mutation)) {
+    failures.push(`Upload ID grant regression was not rejected: ${name}.`);
+  }
 }
 
 for (const table of requiredTables) {
