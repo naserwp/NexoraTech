@@ -138,9 +138,9 @@ function sha256(content) {
 
 const envExample = await read(".env.example");
 const expectedEnv =
-  "NEXT_PUBLIC_SUPABASE_URL=\nNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=\nSUPABASE_SECRET_KEY=\n";
+  "NEXT_PUBLIC_SUPABASE_URL=\nNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=\nSUPABASE_SECRET_KEY=\nCRON_SECRET=\n";
 if (envExample.replaceAll("\r\n", "\n") !== expectedEnv) {
-  failures.push(".env.example must contain only the three approved empty variables.");
+  failures.push(".env.example must contain only the four approved empty variables.");
 }
 
 const requiredTables = [
@@ -168,6 +168,9 @@ const projectMediaUploadMigration = await read(
 );
 const projectMediaUploadIdGrantMigration = await read(
   "supabase/migrations/202608040004_project_media_upload_session_id_grant.sql",
+);
+const projectMediaCleanupMigration = await read(
+  "supabase/migrations/202608070001_project_media_cleanup_jobs.sql",
 );
 const expectedProjectMediaUploadRawSha256 =
   "3bbe0fe4072b21abce25a8d902148a503b63294781bdb4f89bcd7f1199f7b39a";
@@ -234,6 +237,92 @@ if (!hasExactUploadIdGrantScope(projectMediaUploadIdGrantMigration)) {
   failures.push(
     "Project-media upload ID grant migration must contain only the authenticated column-level INSERT grant.",
   );
+}
+
+for (const [pattern, message] of [
+  [
+    /create table public\.project_media_cleanup_jobs[\s\S]*upload_id uuid primary key[\s\S]*references public\.project_media_uploads\(id\)[\s\S]*on delete restrict/i,
+    "Cleanup migration must create the separate upload-keyed ledger with ON DELETE RESTRICT.",
+  ],
+  [
+    /alter table public\.project_media_cleanup_jobs enable row level security/i,
+    "Cleanup ledger must have RLS enabled.",
+  ],
+  [
+    /revoke all on public\.project_media_cleanup_jobs\s+from public, anon, authenticated, service_role/i,
+    "Cleanup ledger direct access must be revoked from browser and service roles.",
+  ],
+  [
+    /for update of cleanup_job, upload skip locked/i,
+    "Cleanup claim must use FOR UPDATE SKIP LOCKED.",
+  ],
+  [
+    /join public\.project_media_uploads as upload\s+on upload\.id = cleanup_job\.upload_id[\s\S]*for update of cleanup_job, upload skip locked/i,
+    "Cleanup claim must lock and revalidate the current upload lifecycle.",
+  ],
+  [
+    /lease_token = gen_random_uuid\(\)/i,
+    "Cleanup claim must generate unpredictable lease tokens.",
+  ],
+  [
+    /p_batch_size < 1 or p_batch_size > 25/i,
+    "Cleanup claim batch bounds are missing.",
+  ],
+  [
+    /p_lease_seconds < 30 or p_lease_seconds > 300/i,
+    "Cleanup lease bounds are missing.",
+  ],
+  [
+    /if lifecycle_status = 'cleanup_pending'[\s\S]*status = 'completed'[\s\S]*error_code = null/i,
+    "Cleanup completion must clear cleanup_pending atomically.",
+  ],
+  [
+    /when p_error_code = 'invalid_private_path'[\s\S]*attempt_count >= 5[\s\S]*permanent_failure/i,
+    "Cleanup failure must make malformed paths and exhausted attempts permanent.",
+  ],
+  [
+    /if not lifecycle_is_eligible then[\s\S]*'lifecycle_changed'::public\.project_media_cleanup_error_code/i,
+    "Cleanup completion must safely handle a changed lifecycle.",
+  ],
+  [
+    /when 1 then interval '5 minutes'[\s\S]*when 2 then interval '30 minutes'[\s\S]*when 3 then interval '2 hours'[\s\S]*else interval '12 hours'/i,
+    "Cleanup retry delays must match the four-delay, five-attempt model.",
+  ],
+]) {
+  requireMatch(projectMediaCleanupMigration, pattern, message);
+}
+
+for (const functionName of [
+  "claim_project_media_cleanup_jobs",
+  "complete_project_media_cleanup",
+  "fail_project_media_cleanup",
+]) {
+  requireMatch(
+    projectMediaCleanupMigration,
+    new RegExp(
+      `revoke all on function public\\.${functionName}[\\s\\S]*?from public, anon, authenticated`,
+      "i",
+    ),
+    `${functionName} must be revoked from browser roles.`,
+  );
+  requireMatch(
+    projectMediaCleanupMigration,
+    new RegExp(
+      `grant execute on function public\\.${functionName}[\\s\\S]*?to service_role`,
+      "i",
+    ),
+    `${functionName} must be executable only by service_role.`,
+  );
+}
+
+if (/create policy[\s\S]*project_media_cleanup_jobs/i.test(projectMediaCleanupMigration)) {
+  failures.push("Cleanup ledger must not expose a browser-accessible policy.");
+}
+if (/grant\s+(?:select|insert|update|delete)[\s\S]*to service_role/i.test(projectMediaCleanupMigration)) {
+  failures.push("Cleanup migration must not add broad service_role table access.");
+}
+if (/interval '24 hours'/i.test(projectMediaCleanupMigration)) {
+  failures.push("Cleanup migration must not schedule a sixth cleanup attempt.");
 }
 
 for (const [name, mutation] of [
