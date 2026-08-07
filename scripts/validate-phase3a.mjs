@@ -138,9 +138,23 @@ function sha256(content) {
 
 const envExample = await read(".env.example");
 const expectedEnv =
-  "NEXT_PUBLIC_SUPABASE_URL=\nNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=\nSUPABASE_SECRET_KEY=\nCRON_SECRET=\n";
+  "NEXT_PUBLIC_SUPABASE_URL=\nNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=\nSUPABASE_SECRET_KEY=\nCRON_SECRET=\nOPENROUTER_API_KEY=\nOPENROUTER_PRIMARY_MODEL=\nOPENROUTER_FALLBACK_MODEL=\nOPENROUTER_SITE_URL=\nOPENROUTER_APP_NAME=\nOPENROUTER_TIMEOUT_MS=\nOPENROUTER_MAX_OUTPUT_TOKENS=\nOPENROUTER_DAILY_REQUEST_LIMIT=\n";
 if (envExample.replaceAll("\r\n", "\n") !== expectedEnv) {
-  failures.push(".env.example must contain only the four approved empty variables.");
+  failures.push(".env.example must contain only the approved empty variables.");
+}
+
+const openRouterConfig = await read("src/lib/openrouter/config.ts");
+const openRouterClient = await read("src/lib/openrouter/client.ts");
+if (
+  !/typeof window !== ["']undefined["']/.test(openRouterConfig) ||
+  !/typeof window !== ["']undefined["']/.test(openRouterClient) ||
+  /["']use client["']/.test(openRouterConfig) ||
+  /["']use client["']/.test(openRouterClient)
+) {
+  failures.push("OpenRouter secret-bearing modules must remain server-only.");
+}
+if (/NEXT_PUBLIC_OPENROUTER/.test(`${envExample}\n${openRouterConfig}\n${openRouterClient}`)) {
+  failures.push("OpenRouter configuration must not use a NEXT_PUBLIC_ variable.");
 }
 
 const requiredTables = [
