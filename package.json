@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test:openrouter": "node --import tsx --test tests/openrouter/*.test.ts",
+    "test:briefing-generation": "node --import tsx --test tests/briefing-generation/*.test.ts",
     "test:project-media": "tsx --test tests/project-media/*.test.ts",
     "validate:phase3a": "node scripts/validate-phase3a.mjs"
   },

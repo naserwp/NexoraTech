@@ -145,6 +145,8 @@ if (envExample.replaceAll("\r\n", "\n") !== expectedEnv) {
 
 const openRouterConfig = await read("src/lib/openrouter/config.ts");
 const openRouterClient = await read("src/lib/openrouter/client.ts");
+const briefingGenerationServer = await read("src/lib/briefing-generation/server.ts");
+const briefingGenerationRoute = await read("src/app/api/admin/briefings/generate/route.ts");
 if (
   !/typeof window !== ["']undefined["']/.test(openRouterConfig) ||
   !/typeof window !== ["']undefined["']/.test(openRouterClient) ||
@@ -155,6 +157,15 @@ if (
 }
 if (/NEXT_PUBLIC_OPENROUTER/.test(`${envExample}\n${openRouterConfig}\n${openRouterClient}`)) {
   failures.push("OpenRouter configuration must not use a NEXT_PUBLIC_ variable.");
+}
+if (
+  !/typeof window !== ["']undefined["']/.test(briefingGenerationServer) ||
+  /["']use client["']/.test(briefingGenerationServer) ||
+  !/export const runtime = ["']nodejs["']/.test(briefingGenerationRoute) ||
+  !/getApprovedAdminAuthorization\(\)/.test(briefingGenerationRoute) ||
+  !/readBoundedJsonBody\(request\)/.test(briefingGenerationRoute)
+) {
+  failures.push("Briefing generation must remain bounded, authorized, and server-only.");
 }
 
 const requiredTables = [
@@ -169,6 +180,7 @@ const requiredTables = [
   "newsletter_subscribers",
   "media_assets",
   "project_media_uploads",
+  "briefing_generation_runs",
   "audit_logs",
 ];
 
@@ -186,6 +198,32 @@ const projectMediaUploadIdGrantMigration = await read(
 const projectMediaCleanupMigration = await read(
   "supabase/migrations/202608070001_project_media_cleanup_jobs.sql",
 );
+const briefingGenerationMigration = await read(
+  "supabase/migrations/202608080001_briefing_generation_runs.sql",
+);
+
+for (const [pattern, message] of [
+  [/unique \(requested_by, idempotency_key\)/i, "Generation idempotency scope is missing."],
+  [/pg_advisory_xact_lock/i, "Generation reservation concurrency lock is missing."],
+  [/p_daily_limit > 5/i, "Generation daily maximum is not database-bounded."],
+  [/fallback_used = \(attempt_count = 2\)/i, "Generation attempt and fallback metadata can diverge."],
+  [/attempt_count <> 2 or fallback_model is not null/i, "Generation fallback attempts do not require a configured fallback."],
+  [/requested_by = auth\.uid\(\) and private\.is_approved_admin\(\)/i, "Generation owner RLS is missing."],
+  [/revoke all on public\.briefing_generation_runs from public, anon, authenticated, service_role/i, "Generation direct mutation revocation is missing."],
+  [/'unverified', 'draft', false, caller_id, caller_id/i, "Generated briefings are not forced to draft and unverified."],
+  [/invalid_draft_source/i, "Generated source attribution validation is missing."],
+]) {
+  requireMatch(briefingGenerationMigration, pattern, message);
+}
+if ((briefingGenerationMigration.match(/create or replace function public\./gi) ?? []).length !== 3) {
+  failures.push("Generation migration must define exactly three public functions.");
+}
+if (/grant (?:insert|update|delete).*briefing_generation_runs/i.test(briefingGenerationMigration)) {
+  failures.push("Generation ledger must not grant direct mutations.");
+}
+if (/storage\.(?:objects|buckets)/i.test(briefingGenerationMigration)) {
+  failures.push("Generation migration must not alter Storage.");
+}
 const expectedProjectMediaUploadRawSha256 =
   "3bbe0fe4072b21abce25a8d902148a503b63294781bdb4f89bcd7f1199f7b39a";
 const expectedProjectMediaUploadStatementHashes = [
