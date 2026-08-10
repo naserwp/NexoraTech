@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: { title: briefing.open_graph_title || briefing.seo_title || briefing.title, description: briefing.open_graph_description || briefing.seo_description || briefing.executive_summary, type: "article", images: image ? [{ url: image.url, alt: briefing.image_alt_text || image.altText }] : undefined },
     twitter: { card: image ? "summary_large_image" : "summary", title: briefing.twitter_title || briefing.seo_title || briefing.title, description: briefing.twitter_description || briefing.seo_description || briefing.executive_summary, images: image ? [image.url] : undefined },
   }; }
-  return { title: briefing.title, description: briefing.introduction };
+  return { title: briefing.title, description: briefing.introduction, alternates: { canonical: `/briefing/${briefing.slug}` } };
 }
 
 export default async function BriefingDetailPage({ params }: Props) {

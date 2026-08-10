@@ -7,6 +7,7 @@ import { getPublicProjects } from "@/lib/projects/public";
 export const metadata: Metadata = {
   title: "NexoraTech Projects & Ideas",
   description: "NexoraTech-owned product ideas, research and practical technology concepts with honest development statuses.",
+  alternates: { canonical: "/projects" },
 };
 
 export default async function ProjectsPage() {

@@ -14,7 +14,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: ExperiencePageProps): Promise<Metadata> {
   const experience = await getPublicExperience((await params).slug);
   return experience
-    ? { title: experience.seoTitle || experience.title, description: experience.seoDescription || experience.summary, alternates: experience.canonicalUrl ? { canonical: experience.canonicalUrl } : undefined, openGraph: { type: "article", title: experience.openGraphTitle || experience.seoTitle || experience.title, description: experience.openGraphDescription || experience.seoDescription || experience.summary }, twitter: { card: "summary_large_image", title: experience.twitterTitle || experience.seoTitle || experience.title, description: experience.twitterDescription || experience.seoDescription || experience.summary } }
+    ? { title: experience.seoTitle || experience.title, description: experience.seoDescription || experience.summary, alternates: { canonical: experience.canonicalUrl || `/experience/${experience.slug}` }, openGraph: { type: "article", title: experience.openGraphTitle || experience.seoTitle || experience.title, description: experience.openGraphDescription || experience.seoDescription || experience.summary }, twitter: { card: "summary_large_image", title: experience.twitterTitle || experience.seoTitle || experience.title, description: experience.twitterDescription || experience.seoDescription || experience.summary } }
     : { title: "Experience not found" };
 }
 

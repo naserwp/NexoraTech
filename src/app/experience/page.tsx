@@ -7,6 +7,7 @@ import { getPublicExperiences } from "@/lib/experience/public";
 export const metadata: Metadata = {
   title: "Professional Industry Experience",
   description: "Anonymized technology and operations experience presented without employer, client or product-identifying information.",
+  alternates: { canonical: "/experience" },
 };
 
 export default async function ExperiencePage() {
