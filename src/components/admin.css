@@ -1825,3 +1825,4 @@
     flex-direction: column;
   }
 }
+.admin-media-relations{display:grid;gap:.75rem;list-style:none;margin:0 0 1.5rem;padding:0}.admin-media-relations li{align-items:center;display:flex;gap:1rem;justify-content:space-between;padding:1rem}.admin-media-relations li>div:first-child{display:grid;gap:.25rem}.admin-media-relations form{display:flex;flex-wrap:wrap;gap:.5rem}@media(max-width:768px){.admin-media-relations li{align-items:stretch;flex-direction:column}.admin-media-relations form .button{flex:1}}

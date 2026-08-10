@@ -1,0 +1,2 @@
+import { getPublishedArticles } from "@/lib/articles/public";import { rssFeed, rssHeaders } from "@/lib/feeds";
+export async function GET(){const articles=await getPublishedArticles();return new Response(rssFeed({title:"NexoraTech Articles",description:"Published NexoraTech articles.",path:"/articles",items:articles.filter(a=>a.published_at).map(a=>({title:a.title,description:a.excerpt,path:`/articles/${a.slug}`,publishedAt:a.published_at!}))}),{headers:rssHeaders});}

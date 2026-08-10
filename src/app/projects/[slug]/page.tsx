@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { StatusBadge } from "@/components/content-cards";
 import { BulletList, ContentSection, PageHero } from "@/components/page-layout";
 import { SitePage } from "@/components/site-chrome";
+import { PublicMediaGallery } from "@/components/public-media-gallery";
 import { projects } from "@/data/projects";
+import { getPublicGallery, getPublicMedia } from "@/lib/media/public";
 import { getPublicProject } from "@/lib/projects/public";
 
 type ProjectPageProps = { params: Promise<{ slug: string }> };
@@ -14,14 +16,16 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {
   const project = await getPublicProject((await params).slug);
+  const image = await getPublicMedia(project?.coverMediaId);
   return project
-    ? { title: project.seoTitle || project.title, description: project.seoDescription || project.summary, alternates: project.canonicalUrl ? { canonical: project.canonicalUrl } : undefined, openGraph: { type: "article", title: project.openGraphTitle || project.seoTitle || project.title, description: project.openGraphDescription || project.seoDescription || project.summary }, twitter: { card: "summary_large_image", title: project.twitterTitle || project.seoTitle || project.title, description: project.twitterDescription || project.seoDescription || project.summary } }
+    ? { title: project.seoTitle || project.title, description: project.seoDescription || project.summary, alternates: { canonical: project.canonicalUrl || `/projects/${project.slug}` }, openGraph: { type: "article", title: project.openGraphTitle || project.seoTitle || project.title, description: project.openGraphDescription || project.seoDescription || project.summary, images: image ? [{ url: image.url, alt: image.altText }] : undefined }, twitter: { card: image ? "summary_large_image" : "summary", title: project.twitterTitle || project.seoTitle || project.title, description: project.twitterDescription || project.seoDescription || project.summary, images: image ? [image.url] : undefined } }
     : { title: "Project not found" };
 }
 
 export default async function ProjectDetailPage({ params }: ProjectPageProps) {
   const project = await getPublicProject((await params).slug);
   if (!project) notFound();
+  const gallery = await getPublicGallery("project", project.id);
   const jsonLd = { "@context": "https://schema.org", "@type": "CreativeWork", name: project.title, description: project.seoDescription || project.summary, url: project.canonicalUrl || undefined, creator: { "@type": "Organization", name: "NexoraTech" } };
 
   return (
@@ -52,6 +56,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
             </div>
           </ContentSection>
           <ContentSection title="Naser's role"><p>{project.role}</p></ContentSection>
+          <PublicMediaGallery items={gallery} />
         </div>
         <aside className="detail-aside panel">
           <h2>Project record</h2>

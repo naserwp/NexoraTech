@@ -64,7 +64,7 @@ async function getPublishedDatabaseProjects(): Promise<NexoraProject[]> {
   const { data, error } = await supabase
     .from("projects")
     .select(
-      "slug, title, status, category, summary, overview, problem_or_opportunity, proposed_solution, planned_features, technology_plan, current_progress, roadmap, naser_role, last_updated, seo_title, seo_description, canonical_url, open_graph_title, open_graph_description, twitter_title, twitter_description",
+      "id, slug, title, status, category, summary, overview, problem_or_opportunity, proposed_solution, planned_features, technology_plan, current_progress, roadmap, naser_role, last_updated, seo_title, seo_description, canonical_url, open_graph_title, open_graph_description, twitter_title, twitter_description, cover_media_id",
     )
     .eq("publication_status", "published")
     .lte("published_at", new Date().toISOString())
@@ -77,6 +77,8 @@ async function getPublishedDatabaseProjects(): Promise<NexoraProject[]> {
 
     return [
       {
+        id: project.id,
+        coverMediaId: project.cover_media_id,
         slug: project.slug,
         title: project.title,
         status: statusLabels[project.status as keyof typeof statusLabels],

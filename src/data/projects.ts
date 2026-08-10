@@ -16,6 +16,8 @@ export type ProjectRoadmapItem = {
 };
 
 export type NexoraProject = {
+  id?: string;
+  coverMediaId?: string | null;
   slug: string;
   title: string;
   status: ProjectStatus;

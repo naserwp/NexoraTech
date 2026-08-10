@@ -9,6 +9,7 @@
     radial-gradient(circle at 18% 35%, rgba(124, 58, 237, 0.2), transparent 32%),
     radial-gradient(circle at 86% 60%, rgba(34, 211, 238, 0.08), transparent 28%);
 }
+.media-gallery{display:block}.media-gallery-grid{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:18px}.media-gallery figure{margin:0;overflow:hidden}.media-gallery img{aspect-ratio:16/9;display:block;height:auto;object-fit:cover;width:100%}.media-gallery figcaption{display:grid;gap:5px;padding:14px}.media-gallery figcaption:empty{display:none}.media-gallery figcaption small{color:var(--text-muted)}@media(max-width:700px){.media-gallery-grid{grid-template-columns:1fr}}
 
 .inner-hero-content {
   position: relative;

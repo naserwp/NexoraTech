@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProjectForm } from "@/components/admin/project-form";
 import { ProjectMediaUploader } from "@/components/admin/project-media-uploader";
+import { MediaRelationsManager } from "@/components/admin/media-relations-manager";
+import { getContentMediaManager } from "@/lib/admin/media";
 import { getAdminProject, projectRecordToFormValues } from "@/lib/admin/projects";
 import { requireApprovedAdmin } from "@/lib/auth/require-admin";
 import { getAdminProjectMedia } from "@/lib/project-media/server";
@@ -23,6 +25,7 @@ export default async function EditProjectPage({
   const project = await getAdminProject(id);
   if (!project) notFound();
   const media = await getAdminProjectMedia(authorization.supabase, project.id);
+  const relationships = await getContentMediaManager("project", project.id);
 
   const feedback = await searchParams;
   const updateAction = updateProjectAction.bind(null, project.id);
@@ -52,6 +55,7 @@ export default async function EditProjectPage({
         </div>
       )}
       <ProjectMediaUploader projectId={project.id} initialMedia={media} />
+      <MediaRelationsManager kind="project" contentId={project.id} {...relationships} />
       <ProjectForm
         action={updateAction}
         initialValues={projectRecordToFormValues(project)}

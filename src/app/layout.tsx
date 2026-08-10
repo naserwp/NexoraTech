@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     "business systems",
     "technology Bangladesh",
   ],
-  alternates: { canonical: "/" },
+  alternates: { canonical: "/", types: { "application/rss+xml": [{ url: "/feed/articles.xml", title: "NexoraTech Articles" }, { url: "/feed/briefings.xml", title: "NexoraTech Briefings" }] } },
   openGraph: {
     type: "website",
     locale: "en_US",

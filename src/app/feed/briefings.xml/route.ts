@@ -1,0 +1,2 @@
+import { getPublishedBriefings } from "@/lib/briefings/public";import { rssFeed, rssHeaders } from "@/lib/feeds";
+export async function GET(){const briefings=(await getPublishedBriefings()).filter(b=>!b.isDemo);return new Response(rssFeed({title:"NexoraTech Briefings",description:"Verified, published NexoraTech briefings.",path:"/briefing",items:briefings.map(b=>({title:b.title,description:b.introduction,path:`/briefing/${b.slug}`,publishedAt:b.date}))}),{headers:rssHeaders});}

@@ -12,6 +12,7 @@
     "test:briefing-generation": "node --import tsx --test tests/briefing-generation/*.test.ts",
     "test:phase5b": "node --import tsx --test tests/phase5b/*.test.ts",
     "test:phase5c": "node --import tsx --test tests/phase5c/*.test.ts",
+    "test:phase5d": "node --import tsx --test tests/phase5d/*.test.ts",
     "test:project-media": "tsx --test tests/project-media/*.test.ts",
     "validate:phase3a": "node scripts/validate-phase3a.mjs"
   },

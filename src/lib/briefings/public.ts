@@ -18,7 +18,7 @@ export async function getPublishedBriefing(slug: string) {
   const supabase = createPublicServerSupabaseClient();
   if (!supabase) return getLocalBriefing(slug);
   const { data: briefing } = await supabase.from("briefings")
-    .select("id, slug, title, briefing_date, is_demo, executive_summary, actionable_ideas, seo_title, seo_description, canonical_url, open_graph_title, open_graph_description, twitter_title, twitter_description, structured_data_type, reading_time_minutes, published_at")
+    .select("id, slug, title, briefing_date, is_demo, executive_summary, actionable_ideas, seo_title, seo_description, canonical_url, open_graph_title, open_graph_description, twitter_title, twitter_description, structured_data_type, reading_time_minutes, featured_media_id, image_alt_text, published_at")
     .eq("slug", slug).eq("publication_status", "published").eq("verification_status", "verified").lte("published_at", new Date().toISOString()).maybeSingle();
   if (!briefing) return getLocalBriefing(slug);
   const { data: items } = await supabase.from("briefing_items").select("id, category, headline, summary, why_it_matters, actionable_takeaway, position").eq("briefing_id", briefing.id).eq("verification_status", "verified").order("position");
