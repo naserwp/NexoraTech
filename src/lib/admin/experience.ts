@@ -28,6 +28,7 @@ export function validateExperience(formData: FormData) {
     responsibilities: text(formData, "responsibilities"), skillsTools: text(formData, "skillsTools"),
     contributionLabels: text(formData, "contributionLabels"), position: text(formData, "position"),
     seoTitle: text(formData, "seoTitle"), seoDescription: text(formData, "seoDescription"),
+    canonicalUrl: text(formData, "canonicalUrl"), openGraphTitle: text(formData, "openGraphTitle"), openGraphDescription: text(formData, "openGraphDescription"), twitterTitle: text(formData, "twitterTitle"), twitterDescription: text(formData, "twitterDescription"),
   };
   const fieldErrors: Record<string, string> = {};
   if (values.title.length < 1 || values.title.length > 160) fieldErrors.title = "Use 1 to 160 characters.";
@@ -40,6 +41,11 @@ export function validateExperience(formData: FormData) {
   if (!Number.isInteger(position) || position < 0) fieldErrors.position = "Use zero or a positive whole number.";
   if (values.seoTitle.length > 70) fieldErrors.seoTitle = "Use no more than 70 characters.";
   if (values.seoDescription.length > 170) fieldErrors.seoDescription = "Use no more than 170 characters.";
+  if (values.canonicalUrl && (!values.canonicalUrl.startsWith("https://") || values.canonicalUrl.length > 2048)) fieldErrors.canonicalUrl = "Use a valid HTTPS URL.";
+  if (values.openGraphTitle.length > 95) fieldErrors.openGraphTitle = "Use no more than 95 characters.";
+  if (values.openGraphDescription.length > 300) fieldErrors.openGraphDescription = "Use no more than 300 characters.";
+  if (values.twitterTitle.length > 70) fieldErrors.twitterTitle = "Use no more than 70 characters.";
+  if (values.twitterDescription.length > 200) fieldErrors.twitterDescription = "Use no more than 200 characters.";
   for (const key of ["responsibilities", "skillsTools", "contributionLabels"] as const) {
     const items = list(values[key]);
     if (items.length > 40 || items.some((item) => item.length > 500)) fieldErrors[key] = "Use at most 40 lines of 500 characters each.";
@@ -51,6 +57,8 @@ export function validateExperience(formData: FormData) {
     skills_tools: list(values.skillsTools), contribution_labels: list(values.contributionLabels),
     confidentiality_notice: values.confidentialityNotice, position,
     seo_title: values.seoTitle || null, seo_description: values.seoDescription || null,
+    canonical_url: values.canonicalUrl || null, open_graph_title: values.openGraphTitle || null, open_graph_description: values.openGraphDescription || null,
+    twitter_title: values.twitterTitle || null, twitter_description: values.twitterDescription || null,
   } };
 }
 

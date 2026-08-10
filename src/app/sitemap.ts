@@ -1,17 +1,20 @@
 import type { MetadataRoute } from "next";
-import { briefings } from "@/data/briefings";
-import { experiences } from "@/data/experience";
-import { projects } from "@/data/projects";
+import { getPublishedArticles } from "@/lib/articles/public";
+import { getPublishedBriefings } from "@/lib/briefings/public";
+import { getPublicExperiences } from "@/lib/experience/public";
+import { getPublicProjects } from "@/lib/projects/public";
 
 const siteUrl = "https://nexoratech.pro.bd";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [projects, experiences, briefings, articles] = await Promise.all([getPublicProjects(), getPublicExperiences(), getPublishedBriefings(), getPublishedArticles()]);
   const staticRoutes = [
     "",
     "/projects",
     "/experience",
     "/briefing",
     "/briefing/archive",
+    "/articles",
     "/about",
     "/contact",
     "/privacy-policy",
@@ -37,11 +40,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "yearly" as const,
       priority: 0.5,
     })),
-    ...briefings.map((briefing) => ({
+    ...briefings.filter((briefing) => !briefing.isDemo).map((briefing) => ({
       url: `${siteUrl}/briefing/${briefing.slug}`,
       lastModified: new Date(briefing.date),
       changeFrequency: "never" as const,
-      priority: briefing.isDemo ? 0.2 : 0.6,
+      priority: 0.6,
     })),
+    ...articles.map((article) => ({ url: `${siteUrl}/articles/${article.slug}`, lastModified: new Date(article.published_at!), changeFrequency: "monthly" as const, priority: 0.6 })),
   ];
 }

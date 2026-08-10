@@ -11,6 +11,10 @@ function mapEntry(row: Record<string, unknown>) {
     payrollAccounting: (row.payroll_accounting_coordination as string[]) ?? [], paymentOperations: (row.payment_merchant_operations as string[]) ?? [],
     technicalLeadership: (row.product_technical_leadership as string[]) ?? [], automationContribution: (row.automation_contribution as string[]) ?? [],
     skillsTools: (row.skills_tools as string[]) ?? [], contributionLabels: (row.contribution_labels as string[]) ?? [],
+    seoTitle: row.seo_title ? String(row.seo_title) : null, seoDescription: row.seo_description ? String(row.seo_description) : null,
+    canonicalUrl: row.canonical_url ? String(row.canonical_url) : null, openGraphTitle: row.open_graph_title ? String(row.open_graph_title) : null,
+    openGraphDescription: row.open_graph_description ? String(row.open_graph_description) : null, twitterTitle: row.twitter_title ? String(row.twitter_title) : null,
+    twitterDescription: row.twitter_description ? String(row.twitter_description) : null, publishedAt: row.published_at ? String(row.published_at) : null,
   };
 }
 

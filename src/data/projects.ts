@@ -31,6 +31,13 @@ export type NexoraProject = {
   role: string;
   lastUpdated: string;
   accent: string;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  canonicalUrl?: string | null;
+  openGraphTitle?: string | null;
+  openGraphDescription?: string | null;
+  twitterTitle?: string | null;
+  twitterDescription?: string | null;
 };
 
 export const projects: readonly NexoraProject[] = [

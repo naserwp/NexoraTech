@@ -13,6 +13,14 @@ export type IndustryExperience = {
   automationContribution: readonly string[];
   skillsTools: readonly string[];
   contributionLabels: readonly string[];
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  canonicalUrl?: string | null;
+  openGraphTitle?: string | null;
+  openGraphDescription?: string | null;
+  twitterTitle?: string | null;
+  twitterDescription?: string | null;
+  publishedAt?: string | null;
 };
 
 export const experiences: readonly IndustryExperience[] = [

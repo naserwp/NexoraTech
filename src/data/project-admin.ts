@@ -39,6 +39,11 @@ export type ProjectFormValues = {
   lastUpdated: string;
   seoTitle: string;
   seoDescription: string;
+  canonicalUrl: string;
+  openGraphTitle: string;
+  openGraphDescription: string;
+  twitterTitle: string;
+  twitterDescription: string;
 };
 
 export type ProjectFormField = keyof ProjectFormValues;
@@ -72,4 +77,9 @@ export const emptyProjectFormValues: ProjectFormValues = {
   lastUpdated: "",
   seoTitle: "",
   seoDescription: "",
+  canonicalUrl: "",
+  openGraphTitle: "",
+  openGraphDescription: "",
+  twitterTitle: "",
+  twitterDescription: "",
 };

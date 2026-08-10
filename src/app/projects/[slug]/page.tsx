@@ -15,16 +15,18 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {
   const project = await getPublicProject((await params).slug);
   return project
-    ? { title: project.title, description: project.summary }
+    ? { title: project.seoTitle || project.title, description: project.seoDescription || project.summary, alternates: project.canonicalUrl ? { canonical: project.canonicalUrl } : undefined, openGraph: { type: "article", title: project.openGraphTitle || project.seoTitle || project.title, description: project.openGraphDescription || project.seoDescription || project.summary }, twitter: { card: "summary_large_image", title: project.twitterTitle || project.seoTitle || project.title, description: project.twitterDescription || project.seoDescription || project.summary } }
     : { title: "Project not found" };
 }
 
 export default async function ProjectDetailPage({ params }: ProjectPageProps) {
   const project = await getPublicProject((await params).slug);
   if (!project) notFound();
+  const jsonLd = { "@context": "https://schema.org", "@type": "CreativeWork", name: project.title, description: project.seoDescription || project.summary, url: project.canonicalUrl || undefined, creator: { "@type": "Organization", name: "NexoraTech" } };
 
   return (
     <SitePage>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <PageHero
         eyebrow={project.category}
         title={project.title}

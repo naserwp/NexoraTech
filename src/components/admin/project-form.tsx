@@ -171,6 +171,11 @@ export function ProjectForm({
               required
             />
           </Field>
+          <Field field="canonicalUrl" label="Canonical HTTPS URL" error={state.fieldErrors.canonicalUrl}><input id="canonicalUrl" name="canonicalUrl" type="url" maxLength={2048} defaultValue={initialValues.canonicalUrl} /></Field>
+          <Field field="openGraphTitle" label="Open Graph title" error={state.fieldErrors.openGraphTitle}><input id="openGraphTitle" name="openGraphTitle" maxLength={95} defaultValue={initialValues.openGraphTitle} /></Field>
+          <Field field="openGraphDescription" label="Open Graph description" error={state.fieldErrors.openGraphDescription}><textarea id="openGraphDescription" name="openGraphDescription" maxLength={300} rows={3} defaultValue={initialValues.openGraphDescription} /></Field>
+          <Field field="twitterTitle" label="X / Twitter title" error={state.fieldErrors.twitterTitle}><input id="twitterTitle" name="twitterTitle" maxLength={70} defaultValue={initialValues.twitterTitle} /></Field>
+          <Field field="twitterDescription" label="X / Twitter description" error={state.fieldErrors.twitterDescription}><textarea id="twitterDescription" name="twitterDescription" maxLength={200} rows={3} defaultValue={initialValues.twitterDescription} /></Field>
         </div>
       </section>
 

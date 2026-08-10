@@ -1,0 +1,6 @@
+import assert from "node:assert/strict";import {readFile} from "node:fs/promises";import test from "node:test";
+const migration=new URL("../../supabase/migrations/202608100002_phase5c_content_presentation.sql",import.meta.url);const read=()=>readFile(migration,"utf8");
+test("articles are RLS protected and public reads are publication bounded",async()=>{const sql=await read();assert.match(sql,/alter table public\.articles enable row level security/);assert.match(sql,/publication_status = 'published' and published_at <= now\(\)/);assert.match(sql,/private\.is_approved_admin\(\)/);});
+test("article, project and experience SEO fields are constrained",async()=>{const sql=await read();for(const token of ["canonical_url","open_graph_title","open_graph_description","twitter_title","twitter_description"])assert.match(sql,new RegExp(token));assert.match(sql,/canonical_url ~ '\^https:\/\/'/);});
+test("media metadata reuses the existing catalogue",async()=>{const sql=await read();assert.match(sql,/alter table public\.media_assets[\s\S]*add column caption text[\s\S]*add column attribution text/);assert.doesNotMatch(sql,/storage\.objects|storage\.buckets/);});
+test("no automation or synthetic content is introduced",async()=>{const sql=await read();assert.doesNotMatch(sql,/openrouter|cron|schedule|insert into public\.articles/i);});

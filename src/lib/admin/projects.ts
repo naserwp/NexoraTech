@@ -41,6 +41,11 @@ export type AdminProjectRecord = AdminProjectListItem & {
   naserRole: string;
   seoTitle: string | null;
   seoDescription: string | null;
+  canonicalUrl: string | null;
+  openGraphTitle: string | null;
+  openGraphDescription: string | null;
+  twitterTitle: string | null;
+  twitterDescription: string | null;
 };
 
 export type AdminProjectFilters = {
@@ -71,6 +76,11 @@ type ProjectWritePayload = {
   last_updated: string;
   seo_title: string | null;
   seo_description: string | null;
+  canonical_url: string | null;
+  open_graph_title: string | null;
+  open_graph_description: string | null;
+  twitter_title: string | null;
+  twitter_description: string | null;
 };
 
 type ValidationResult =
@@ -197,6 +207,11 @@ export function validateProjectForm(formData: FormData): ValidationResult {
     lastUpdated: formString(formData, "lastUpdated"),
     seoTitle: formString(formData, "seoTitle"),
     seoDescription: formString(formData, "seoDescription"),
+    canonicalUrl: formString(formData, "canonicalUrl"),
+    openGraphTitle: formString(formData, "openGraphTitle"),
+    openGraphDescription: formString(formData, "openGraphDescription"),
+    twitterTitle: formString(formData, "twitterTitle"),
+    twitterDescription: formString(formData, "twitterDescription"),
   };
 
   validateRequiredText(values.title, "title", "Title", 160, errors);
@@ -240,6 +255,11 @@ export function validateProjectForm(formData: FormData): ValidationResult {
   if (values.seoDescription.length > 170) {
     errors.seoDescription = "SEO description must be 170 characters or fewer.";
   }
+  if (values.canonicalUrl && (!values.canonicalUrl.startsWith("https://") || values.canonicalUrl.length > 2048)) errors.canonicalUrl = "Use a valid HTTPS URL.";
+  if (values.openGraphTitle.length > 95) errors.openGraphTitle = "Use no more than 95 characters.";
+  if (values.openGraphDescription.length > 300) errors.openGraphDescription = "Use no more than 300 characters.";
+  if (values.twitterTitle.length > 70) errors.twitterTitle = "Use no more than 70 characters.";
+  if (values.twitterDescription.length > 200) errors.twitterDescription = "Use no more than 200 characters.";
 
   const plannedFeatures = parseList(values.plannedFeatures, "plannedFeatures", errors);
   const technologyPlan = parseList(values.technologyPlan, "technologyPlan", errors);
@@ -276,6 +296,11 @@ export function validateProjectForm(formData: FormData): ValidationResult {
       last_updated: values.lastUpdated,
       seo_title: values.seoTitle || null,
       seo_description: values.seoDescription || null,
+      canonical_url: values.canonicalUrl || null,
+      open_graph_title: values.openGraphTitle || null,
+      open_graph_description: values.openGraphDescription || null,
+      twitter_title: values.twitterTitle || null,
+      twitter_description: values.twitterDescription || null,
     },
   };
 }
@@ -334,7 +359,7 @@ export async function getAdminProject(
   const { data, error } = await supabase
     .from("projects")
     .select(
-      "id, title, slug, summary, overview, category, status, problem_or_opportunity, proposed_solution, planned_features, technology_plan, current_progress, roadmap, naser_role, last_updated, publication_status, published_at, seo_title, seo_description, updated_at",
+      "id, title, slug, summary, overview, category, status, problem_or_opportunity, proposed_solution, planned_features, technology_plan, current_progress, roadmap, naser_role, last_updated, publication_status, published_at, seo_title, seo_description, canonical_url, open_graph_title, open_graph_description, twitter_title, twitter_description, updated_at",
     )
     .eq("id", projectId)
     .maybeSingle();
@@ -364,6 +389,11 @@ export async function getAdminProject(
     publishedAt: data.published_at,
     seoTitle: data.seo_title,
     seoDescription: data.seo_description,
+    canonicalUrl: data.canonical_url,
+    openGraphTitle: data.open_graph_title,
+    openGraphDescription: data.open_graph_description,
+    twitterTitle: data.twitter_title,
+    twitterDescription: data.twitter_description,
     updatedAt: data.updated_at,
   };
 }
@@ -393,6 +423,11 @@ export function projectRecordToFormValues(
     lastUpdated: project.lastUpdated,
     seoTitle: project.seoTitle ?? "",
     seoDescription: project.seoDescription ?? "",
+    canonicalUrl: project.canonicalUrl ?? "",
+    openGraphTitle: project.openGraphTitle ?? "",
+    openGraphDescription: project.openGraphDescription ?? "",
+    twitterTitle: project.twitterTitle ?? "",
+    twitterDescription: project.twitterDescription ?? "",
   };
 }
 

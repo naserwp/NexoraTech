@@ -1,0 +1,3 @@
+export type ArticleValues = { title:string; slug:string; excerpt:string; body:string; category:string; topics:string; featuredMediaId:string; imageAltText:string; imageCaption:string; imageAttribution:string; seoTitle:string; seoDescription:string; canonicalUrl:string; openGraphTitle:string; openGraphDescription:string; twitterTitle:string; twitterDescription:string; structuredDataType:"Article"|"NewsArticle" };
+export type ArticleState = { status:"idle"|"error"; message:string; fieldErrors:Partial<Record<keyof ArticleValues,string>> };
+export const initialArticleState:ArticleState={status:"idle",message:"",fieldErrors:{}};

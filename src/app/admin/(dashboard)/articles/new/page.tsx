@@ -1,0 +1,2 @@
+import { ArticleForm } from "@/components/admin/article-form";import { listPublishedMedia } from "@/lib/admin/articles";import { createArticleAction } from "../actions";
+export default async function NewArticle(){return <><header className="admin-page-heading"><div><span className="admin-eyebrow">Private draft</span><h1>New article</h1></div></header><ArticleForm action={createArticleAction} media={await listPublishedMedia()}/></>}
