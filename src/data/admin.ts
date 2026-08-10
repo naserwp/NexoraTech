@@ -13,6 +13,12 @@ export const adminNavigation = [
     description: "Workspace status and recent activity",
   },
   {
+    label: "Briefings",
+    href: "/admin/briefings",
+    shortLabel: "BR",
+    description: "Daily Business Briefings",
+  },
+  {
     label: "Projects",
     href: "/admin/projects",
     shortLabel: "PR",
@@ -25,22 +31,10 @@ export const adminNavigation = [
     description: "Anonymous professional experience",
   },
   {
-    label: "Briefings",
-    href: "/admin/briefings",
-    shortLabel: "BR",
-    description: "Daily Business Briefings",
-  },
-  {
-    label: "Contact Submissions",
-    href: "/admin/contact-submissions",
-    shortLabel: "CO",
-    description: "Private website enquiries",
-  },
-  {
-    label: "Newsletter Subscribers",
-    href: "/admin/newsletter-subscribers",
-    shortLabel: "NS",
-    description: "Private subscriber records",
+    label: "Blog / Articles",
+    href: "/admin/articles",
+    shortLabel: "AR",
+    description: "Editorial articles and ideas",
   },
   {
     label: "Media",
@@ -49,10 +43,16 @@ export const adminNavigation = [
     description: "Managed media assets",
   },
   {
-    label: "Audit Logs",
-    href: "/admin/audit-logs",
-    shortLabel: "AL",
-    description: "Administrative activity history",
+    label: "Messages / Contacts",
+    href: "/admin/contact-submissions",
+    shortLabel: "CO",
+    description: "Private website enquiries",
+  },
+  {
+    label: "Settings",
+    href: "/admin/settings",
+    shortLabel: "ST",
+    description: "Workspace configuration boundaries",
   },
 ] as const satisfies readonly AdminNavigationItem[];
 

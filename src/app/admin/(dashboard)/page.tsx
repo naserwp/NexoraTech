@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getAdminOverviewData } from "@/lib/admin/overview";
+import { getBriefingOverview } from "@/lib/admin/briefings";
 
 function formatActivityDate(value: string) {
   return new Intl.DateTimeFormat("en", {
@@ -10,7 +11,10 @@ function formatActivityDate(value: string) {
 }
 
 export default async function AdminOverviewPage() {
-  const overview = await getAdminOverviewData();
+  const [overview, briefingOverview] = await Promise.all([
+    getAdminOverviewData(),
+    getBriefingOverview(),
+  ]);
 
   return (
     <>
@@ -52,6 +56,33 @@ export default async function AdminOverviewPage() {
               </Link>
             </article>
           ))}
+        </div>
+      </section>
+
+      <section className="admin-briefing-overview" aria-labelledby="briefing-overview-heading">
+        <div className="admin-section-heading">
+          <div>
+            <h2 id="briefing-overview-heading">Daily Briefing workflow</h2>
+            <p>Real editorial status from the protected development database.</p>
+          </div>
+          <Link className="button button-secondary" href="/admin/briefings">Manage briefings</Link>
+        </div>
+        <div className="admin-stat-grid admin-stat-grid-three">
+          {[
+            ["Drafts", briefingOverview.drafts],
+            ["Published", briefingOverview.published],
+            ["Pending verification", briefingOverview.pending],
+          ].map(([label, count]) => (
+            <article className="admin-stat-card" key={String(label)}>
+              <span>{label}</span>
+              <strong>{count === null ? "—" : count}</strong>
+              <small>{count === null ? "Temporarily unavailable" : "Current database total"}</small>
+            </article>
+          ))}
+        </div>
+        <div className="admin-activity-panel admin-briefing-recent">
+          <h3>Recent briefing activity</h3>
+          {briefingOverview.unavailable ? <div className="admin-state-message" role="status"><strong>Briefing activity is unavailable</strong><span>Protected records could not be loaded safely.</span></div> : briefingOverview.recent.length === 0 ? <div className="admin-state-message"><strong>No briefing activity yet</strong><span>Created and generated drafts will appear here.</span></div> : <ol className="admin-activity-list">{briefingOverview.recent.map((entry) => <li key={entry.id}><span className="admin-activity-marker" aria-hidden="true" /><div><strong>{entry.title}</strong><span>{entry.publication_status} · {entry.verification_status}</span></div><time dateTime={entry.updated_at}>{formatActivityDate(entry.updated_at)}</time></li>)}</ol>}
         </div>
       </section>
 

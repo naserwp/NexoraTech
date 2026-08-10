@@ -1,0 +1,1 @@
+export default function BriefingsLoading() { return <div className="admin-loading" role="status" aria-label="Loading briefings"><span className="admin-loading-line admin-loading-title" /><div className="admin-project-loading-list">{[1,2,3].map((item) => <span className="admin-project-loading-row" key={item} />)}</div></div>; }
