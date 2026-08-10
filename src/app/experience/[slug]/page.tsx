@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BulletList, ConfidentialityNotice, ContentSection, PageHero } from "@/components/page-layout";
 import { SitePage } from "@/components/site-chrome";
-import { experiences, getExperience } from "@/data/experience";
+import { experiences } from "@/data/experience";
+import { getPublicExperience } from "@/lib/experience/public";
 
 type ExperiencePageProps = { params: Promise<{ slug: string }> };
 
@@ -11,14 +12,14 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: ExperiencePageProps): Promise<Metadata> {
-  const experience = getExperience((await params).slug);
+  const experience = await getPublicExperience((await params).slug);
   return experience
     ? { title: experience.title, description: experience.summary }
     : { title: "Experience not found" };
 }
 
 export default async function ExperienceDetailPage({ params }: ExperiencePageProps) {
-  const experience = getExperience((await params).slug);
+  const experience = await getPublicExperience((await params).slug);
   if (!experience) notFound();
 
   return (

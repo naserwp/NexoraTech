@@ -7,17 +7,17 @@ const futureCapabilities = [
   {
     label: "AI draft generation",
     state: "Disabled",
-    detail: "The secured API foundation exists, but live OpenRouter execution and credit use are not enabled in Phase 5A.",
+    detail: "The secured API foundation exists, but live OpenRouter execution and credit use remain disabled.",
   },
   {
     label: "Featured image",
-    state: "Schema required",
-    detail: "Briefings do not yet have an approved media relationship, alt-text workflow, or image-generation boundary.",
+    state: "Editorial support ready",
+    detail: "An administrator may select an existing published media asset and must provide alt text. Upload and image generation are not enabled here.",
   },
   {
     label: "SEO and social metadata",
-    state: "Partially supported",
-    detail: "SEO title, description, and slug exist. Canonical, Open Graph, X/Twitter, reading time, and structured-data fields remain deferred.",
+    state: "Editorial support ready",
+    detail: "Canonical, Open Graph, X/Twitter, reading-time and structured-data fields are available for human-reviewed drafts.",
   },
   {
     label: "Scheduling and auto-publication",
@@ -26,13 +26,13 @@ const futureCapabilities = [
   },
   {
     label: "Notifications",
-    state: "Backend required",
-    detail: "No consented channel preferences, delivery ledger, unsubscribe workflow, or sender integration exists.",
+    state: "Contracts ready · delivery disabled",
+    detail: "Opt-in preferences and an idempotent read-only delivery ledger exist. No sender or delivery worker is enabled.",
   },
   {
     label: "Personalization",
-    state: "Consent model required",
-    detail: "No NexoraTech-only activity consent, preference store, reset control, or authorized profile-sync contract exists.",
+    state: "Consent contracts ready · disabled",
+    detail: "NexoraTech-only consent and reset contracts exist. Activity collection and automatic personalization remain off.",
   },
 ] as const;
 

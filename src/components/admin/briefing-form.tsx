@@ -5,10 +5,11 @@ import type { BriefingActionState, BriefingFormValues } from "@/lib/admin/briefi
 
 const initialState: BriefingActionState = { status: "idle", message: "", fieldErrors: {} };
 
-export function BriefingForm({ action, initial, submitLabel }: {
+export function BriefingForm({ action, initial, submitLabel, mediaOptions }: {
   action: (state: BriefingActionState, formData: FormData) => Promise<BriefingActionState>;
   initial?: Partial<BriefingFormValues>;
   submitLabel: string;
+  mediaOptions?: readonly { id: string; alt_text: string | null; storage_path: string }[];
 }) {
   const [state, formAction, pending] = useActionState(action, initialState);
   const field = (name: string) => state.fieldErrors[name];
@@ -41,6 +42,18 @@ export function BriefingForm({ action, initial, submitLabel }: {
         <div className="admin-form-section-heading"><span>03</span><div><h2>Search presentation</h2><p>Optional metadata used only after a verified briefing is published.</p></div></div>
         <Field label="SEO title" name="seoTitle" error={field("seoTitle")}><input name="seoTitle" id="seoTitle" maxLength={70} defaultValue={initial?.seoTitle} /></Field>
         <Field label="SEO description" name="seoDescription" error={field("seoDescription")}><textarea name="seoDescription" id="seoDescription" rows={3} maxLength={170} defaultValue={initial?.seoDescription} /></Field>
+        <Field label="Canonical URL" name="canonicalUrl" error={field("canonicalUrl")}><input name="canonicalUrl" id="canonicalUrl" type="url" maxLength={2048} defaultValue={initial?.canonicalUrl} placeholder="https://nexoratech.com/briefing/..." /></Field>
+        <div className="admin-form-grid admin-form-grid-two">
+          <Field label="Open Graph title" name="openGraphTitle" error={field("openGraphTitle")}><input name="openGraphTitle" id="openGraphTitle" maxLength={95} defaultValue={initial?.openGraphTitle} /></Field>
+          <Field label="X / Twitter title" name="twitterTitle" error={field("twitterTitle")}><input name="twitterTitle" id="twitterTitle" maxLength={70} defaultValue={initial?.twitterTitle} /></Field>
+          <Field label="Open Graph description" name="openGraphDescription" error={field("openGraphDescription")}><textarea name="openGraphDescription" id="openGraphDescription" rows={3} maxLength={300} defaultValue={initial?.openGraphDescription} /></Field>
+          <Field label="X / Twitter description" name="twitterDescription" error={field("twitterDescription")}><textarea name="twitterDescription" id="twitterDescription" rows={3} maxLength={200} defaultValue={initial?.twitterDescription} /></Field>
+          <Field label="Structured data type" name="structuredDataType" error={field("structuredDataType")}><select name="structuredDataType" id="structuredDataType" defaultValue={initial?.structuredDataType ?? "NewsArticle"}><option value="NewsArticle">NewsArticle</option><option value="Article">Article</option></select></Field>
+          <Field label="Reading time (minutes)" name="readingTimeMinutes" error={field("readingTimeMinutes")}><input name="readingTimeMinutes" id="readingTimeMinutes" type="number" min={1} max={120} defaultValue={initial?.readingTimeMinutes} /></Field>
+        </div>
+        <Field label="Featured media" name="featuredMediaId" error={field("featuredMediaId")}><select name="featuredMediaId" id="featuredMediaId" defaultValue={initial?.featuredMediaId ?? ""}><option value="">No featured media</option>{mediaOptions?.map((asset) => <option key={asset.id} value={asset.id}>{asset.alt_text || asset.storage_path}</option>)}</select></Field>
+        <Field label="Featured image alt text" name="imageAltText" error={field("imageAltText")}><textarea name="imageAltText" id="imageAltText" rows={3} maxLength={500} defaultValue={initial?.imageAltText} /></Field>
+        <Field label="Image attribution" name="imageAttribution" error={field("imageAttribution")}><input name="imageAttribution" id="imageAttribution" maxLength={500} defaultValue={initial?.imageAttribution} /></Field>
       </section>
       <div className="admin-form-actions"><button className="button button-primary" type="submit" disabled={pending}>{pending ? "Saving…" : submitLabel}</button></div>
     </form>

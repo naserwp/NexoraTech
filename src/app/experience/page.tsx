@@ -2,14 +2,15 @@ import type { Metadata } from "next";
 import { ExperienceCard } from "@/components/content-cards";
 import { ConfidentialityNotice, PageHero } from "@/components/page-layout";
 import { SitePage } from "@/components/site-chrome";
-import { experiences } from "@/data/experience";
+import { getPublicExperiences } from "@/lib/experience/public";
 
 export const metadata: Metadata = {
   title: "Professional Industry Experience",
   description: "Anonymized technology and operations experience presented without employer, client or product-identifying information.",
 };
 
-export default function ExperiencePage() {
+export default async function ExperiencePage() {
+  const experiences = await getPublicExperiences();
   return (
     <SitePage>
       <PageHero
