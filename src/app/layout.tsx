@@ -14,7 +14,7 @@ const spaceGrotesk = Space_Grotesk({
   display: "swap",
 });
 
-const siteUrl = "https://nexoratech.pro.bd";
+const siteUrl = "https://nexora-tech-ebon.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

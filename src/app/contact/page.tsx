@@ -17,8 +17,8 @@ export default function ContactPage() {
       />
       <section className="container-shell page-content">
         <p className="page-intro">
-          Phase 2 does not collect information through a website form. Use the
-          email link below and include only information you are authorized to share.
+          Direct contact support is being updated. Please check back soon and do
+          not send passwords, API keys, customer records or private company data.
         </p>
         <div className="contact-options">
           <article className="contact-option panel">
@@ -27,9 +27,7 @@ export default function ContactPage() {
               Briefly describe the problem, intended audience and current stage.
               Do not include passwords, API keys, customer records or private company data.
             </p>
-            <a className="button button-primary" href="mailto:hello@nexoratech.pro.bd?subject=NexoraTech project conversation">
-              Email NexoraTech
-            </a>
+            <p>Direct email support is being updated. Please check back soon.</p>
           </article>
           <article className="contact-option panel">
             <h2>Professional collaboration</h2>
@@ -37,9 +35,7 @@ export default function ContactPage() {
               Introduce your role, area of expertise and the kind of future collaboration
               you would like to discuss.
             </p>
-            <a className="button button-secondary" href="mailto:hello@nexoratech.pro.bd?subject=Professional collaboration">
-              Introduce Yourself
-            </a>
+            <p>Collaboration inquiries will reopen when the contact method is ready.</p>
           </article>
         </div>
       </section>

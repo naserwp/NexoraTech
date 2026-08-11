@@ -1,4 +1,4 @@
-const origin = "https://nexoratech.pro.bd";
+const origin = "https://nexora-tech-ebon.vercel.app";
 function xml(value: string) { return value.replace(/[<>&"']/g, (char) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" })[char]!); }
 export function rssFeed(input: { title: string; description: string; path: string; items: { title: string; description: string; path: string; publishedAt: string }[] }) {
   const items = input.items.map((item) => `<item><title>${xml(item.title)}</title><link>${origin}${xml(item.path)}</link><guid isPermaLink="true">${origin}${xml(item.path)}</guid><description>${xml(item.description)}</description><pubDate>${new Date(item.publishedAt).toUTCString()}</pubDate></item>`).join("");

@@ -4,7 +4,7 @@ import { getPublishedBriefings } from "@/lib/briefings/public";
 import { getPublicExperiences } from "@/lib/experience/public";
 import { getPublicProjects } from "@/lib/projects/public";
 
-const siteUrl = "https://nexoratech.pro.bd";
+const siteUrl = "https://nexora-tech-ebon.vercel.app";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [projects, experiences, briefings, articles] = await Promise.all([getPublicProjects(), getPublicExperiences(), getPublishedBriefings(), getPublishedArticles()]);
